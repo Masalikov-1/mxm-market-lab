@@ -150,6 +150,28 @@ h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
 .lead-grid { display: grid; gap: var(--s6); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) { .lead-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: center; } }
 
+/* ------------------------------------------------------------ hero + kolase */
+.hero { display: grid; gap: var(--s6) var(--s10); grid-template-columns: minmax(0, 1fr); align-items: center; }
+@media (min-width: 1100px) { .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); } }
+.hero-meta { --gap: var(--s2); }
+.collage { margin: 0; display: flex; flex-direction: column; gap: var(--s4); min-inline-size: 0; }
+.collage-stage { position: relative; inline-size: 100%; max-inline-size: 640px; margin-inline: auto; aspect-ratio: 600 / 520; }
+.collage-stage svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; display: block; }
+.collage-tabs { align-self: center; }
+.collage-tabs button { position: relative; }
+.collage-tabs .prog { position: absolute; inset-inline: 12px; inset-block-end: 3px; block-size: 2px; border-radius: 2px; background: var(--orange); transform-origin: left center; transform: scaleX(0); opacity: 0; }
+.collage-tabs button[aria-selected="true"] .prog { opacity: 1; animation: cg-prog 7.5s linear forwards; }
+.collage.paused .collage-tabs .prog { animation-play-state: paused; opacity: .35; }
+@keyframes cg-prog { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .collage-tabs .prog { display: none; } }
+.collage-cap { display: flex; flex-direction: column; gap: 6px; text-align: center; align-items: center; max-inline-size: 58ch; margin-inline: auto; transition: opacity .22s ease; min-block-size: 168px; }
+.collage-cap.fading { opacity: 0; }
+.collage-cap h3 { font-family: var(--font-display); font-size: clamp(1.45rem, 1.2rem + .8vw, 1.85rem); line-height: 1.1; color: var(--cream); }
+.collage-cap p { margin: 0; color: var(--text-2); font-size: 14.5px; text-wrap: pretty; }
+.collage-cap .cg-note { font-size: 13px; color: var(--text-3); font-style: italic; }
+.collage-cap .cluster { margin-block-start: var(--s2); }
+.collage-credit { margin: 0; text-align: center; font-size: 12px; color: var(--text-3); }
+
 /* ------------------------------------------------------------ kartu */
 .card {
   background: linear-gradient(180deg, rgba(239, 226, 201, .025), rgba(239, 226, 201, 0) 120px), var(--panel);
@@ -169,7 +191,7 @@ h1, h2, h3 { margin: 0; font-weight: 600; text-wrap: balance; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
   min-block-size: 40px; padding: 0 var(--s4); border-radius: var(--r2); border: 1px solid var(--line-2);
-  background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap;
+  background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 14px; font-weight: 500; white-space: nowrap; text-decoration: none;
   transition: background .15s, border-color .15s;
 }
 .btn:hover { border-color: var(--line-3); background: var(--panel-3); }
@@ -193,7 +215,7 @@ input:hover, select:hover, textarea:hover { border-color: var(--line-3); }
 
 .seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 10px; max-inline-size: 100%; overflow-x: auto; }
 .seg button { border: 0; background: transparent; color: var(--text-3); font-size: 13px; font-weight: 500; min-block-size: 34px; padding: 0 var(--s3); border-radius: 7px; cursor: pointer; white-space: nowrap; }
-.seg button[aria-pressed="true"] { background: var(--panel-3); color: var(--cream); box-shadow: 0 0 0 1px var(--line-2) inset; }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--panel-3); color: var(--cream); box-shadow: 0 0 0 1px var(--line-2) inset; }
 .seg button:hover { color: var(--text); }
 @media (pointer: coarse) { .seg button { min-block-size: 44px; min-inline-size: 44px; } }
 .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); cursor: pointer; min-block-size: 34px; padding: 0 var(--s2); border-radius: var(--r2); border: 1px solid var(--line); user-select: none; }

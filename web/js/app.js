@@ -5,6 +5,7 @@ import * as D from './data.js';
 import { arrow, compact, dateLong, dateShort, esc, num, ok, pct, price, tone } from './fmt.js';
 import { T, alpha, disposeCharts, divergingColor, inkOn, fanChart, frontierChart, histChart, lineChart, priceChart, readTheme, sparkline } from './charts.js';
 import { narrative, prospects, riskLabel, scoreLabel, signals } from './narrative.js';
+import { disposeCollage, mountCollage } from './collage.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -16,7 +17,7 @@ const store = {
 
 const state = {
   E: null, U: null, cache: new Map(), betas: new Map(), imports: 0,
-  sel: store.get('sel', 'IHSG'), section: 'pasar',
+  sel: store.get('sel', 'IHSG'), section: 'pasar', prevSection: null,
   chart: { range: 'all', mode: 'candle', ov: { sma20: false, sma50: true, sma200: true, bb: false }, lower: 'rsi' },
   mc: { model: 'garch', horizon: 126, paths: 5000, drift: 'zero', custom: 0, target: 15, stop: 15, seed: 7 },
   pf: { ids: ['SPX', 'IHSG', 'XAU', 'BRENT', 'BTC', 'A-UTIL', 'A-BANKSW'], rf: 4, shrink: true, usd: true },
@@ -63,6 +64,7 @@ function debounce(fn, ms = 180) { let t; return (...x) => { clearTimeout(t); t =
 // ================================================================== routing
 function route() {
   const h = location.hash.replace('#', '');
+  state.prevSection = state.section;
   state.section = SECTIONS.includes(h) ? h : 'pasar';
   $$('[data-nav]').forEach((l) => { if (l.dataset.nav === state.section) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current'); });
   render();
@@ -71,6 +73,7 @@ function route() {
 
 function render() {
   disposeCharts();
+  disposeCollage();
   const page = $('#page');
   const t0 = performance.now();
   ({ pasar: renderPasar, analisis: renderAnalisis, risiko: renderRisiko, simulasi: renderSimulasi, portofolio: renderPortofolio })[state.section](page);
@@ -94,29 +97,18 @@ const sectionHead = (idx, label, title, dek) => `
 function renderPasar(page) {
   const snap = D.ANCHORED.map((d) => ({ a: asset(d.id), R: analysis(d.id).report }));
   page.innerHTML = `
-  <section class="section">
-    <div class="eyebrow"><span class="idx">01</span><span>Kondisi pasar kontemporer · ${D.AS_OF_LABEL}</span></div>
-    <div class="lead-grid">
-      <div class="stack" style="--gap: var(--s4)">
-        <h1 class="display">Pasar di bawah tekanan ganda: <em>inflasi energi</em> dan reset valuasi AI</h1>
-        <p class="dek">S&amp;P 500 turun tiga bulan beruntun, IHSG sekitar 38% di bawah level awal tahun di tengah usulan reklasifikasi MSCI, rupiah di rekor terlemah, dan The Fed bersiap menaikkan bunga lagi pada 9 Desember. Laboratorium ini memadukan konteks tersebut dengan engine analitik C++20 yang berjalan langsung di browser Anda.</p>
-      </div>
-      <div class="card">
-        <div class="card-head"><span class="card-title">Sinyal engine · aset makro</span><span class="card-sub">Skor 0–100</span></div>
-        <div class="tbl-wrap"><table class="tbl">
-          <thead><tr><th>Aset</th><th class="n">1 bln</th><th class="n">Prospek</th><th class="n">Risiko</th></tr></thead>
-          <tbody>${snap.map(({ a, R }) => {
-            const s = scoreLabel(R.s_total), k = riskLabel(R.s_risk);
-            return `<tr><td class="ind"><a href="#analisis" data-pick="${a.id}">${esc(shortName(a))}</a></td><td class="n">${deltaHTML(R.ret_1m)}</td>
-              <td class="n"><b>${num(R.s_total, 0)}</b><small class="lbl ${s.tone}">${s.text}</small></td><td class="n"><b>${num(R.s_risk, 0)}</b><small class="lbl ${k.tone}">${k.text}</small></td></tr>`;
-          }).join('')}</tbody></table></div>
-        <div class="card-foot">Dihitung dari seri berjangkar oleh engine WASM. USD/IDR naik = rupiah melemah. Klik nama untuk analisis lengkap.</div>
-      </div>
+  <section class="section hero">
+    <div class="hero-text stack" style="--gap: var(--s4)">
+      <div class="eyebrow"><span class="idx">01</span><span>Kondisi pasar kontemporer · ${D.AS_OF_LABEL}</span></div>
+      <h1 class="display">Pasar di bawah tekanan ganda: <em>inflasi energi</em> dan reset valuasi AI</h1>
+      <p class="dek">S&amp;P 500 turun tiga bulan beruntun, IHSG sekitar 38% di bawah level awal tahun di tengah usulan reklasifikasi MSCI, rupiah di rekor terlemah, dan The Fed bersiap menaikkan bunga lagi pada 9 Desember. Laboratorium ini memadukan konteks tersebut dengan engine analitik C++20 yang berjalan langsung di browser Anda.</p>
+      <div class="cluster hero-meta"><span class="chip anc">Engine C++20 · WASM v${state.E.versionString}</span><span class="chip">${state.U.size} aset</span><span class="chip">${Object.keys(D.SOURCES).length} sumber</span></div>
     </div>
+    <figure class="collage" id="collage"></figure>
   </section>
 
-  <section class="section" aria-label="Indikator utama">
-    <div class="kpis">${D.KPIS.map((k, i) => `
+  <section class="section" id="kpi-sec" aria-label="Indikator utama">
+    <div class="kpis">${D.KPIS.map((k) => `
       <article class="kpi">
         <div class="kpi-label"><span>${esc(k.label)}</span>${k.est ? '<span class="est" title="Nilai estimasi dari sumber sekunder">EST</span>' : ''}</div>
         <div class="kpi-value">${k.valueText || `${num(k.value, k.dec)}${k.unit || ''}`}</div>
@@ -129,10 +121,23 @@ function renderPasar(page) {
   </section>
 
   <section class="section">
-    <div class="card">
-      <div class="card-head"><span class="card-title">Kinerja relatif 2026 (31 Des 2025 = 100)</span><span class="card-sub">Seri berjangkar sumber · titik antarjangkar disintesis</span></div>
-      <div class="chart" id="rel-chart" style="--h: 340px" role="img" aria-label="Grafik kinerja relatif S&P 500, IHSG, emas, Brent, dan Bitcoin sepanjang 2026"></div>
-      <div class="legend" id="rel-legend"></div>
+    <div class="grid" style="--min: 420px">
+      <div class="card">
+        <div class="card-head"><span class="card-title">Sinyal engine · aset makro</span><span class="card-sub">Skor 0–100</span></div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Aset</th><th class="n">1 bln</th><th class="n">Prospek</th><th class="n">Risiko</th></tr></thead>
+          <tbody>${snap.map(({ a, R }) => {
+            const s = scoreLabel(R.s_total), k = riskLabel(R.s_risk);
+            return `<tr><td class="ind"><a href="#analisis" data-pick="${a.id}">${esc(shortName(a))}</a></td><td class="n">${deltaHTML(R.ret_1m)}</td>
+              <td class="n"><b>${num(R.s_total, 0)}</b><small class="lbl ${s.tone}">${s.text}</small></td><td class="n"><b>${num(R.s_risk, 0)}</b><small class="lbl ${k.tone}">${k.text}</small></td></tr>`;
+          }).join('')}</tbody></table></div>
+        <div class="card-foot">Dihitung dari seri berjangkar oleh engine WASM. USD/IDR naik = rupiah melemah. Klik nama untuk analisis lengkap.</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">Kinerja relatif 2026 (31 Des 2025 = 100)</span><span class="card-sub">Seri berjangkar sumber</span></div>
+        <div class="chart" id="rel-chart" style="--h: 340px" role="img" aria-label="Grafik kinerja relatif S&P 500, IHSG, emas, Brent, dan Bitcoin sepanjang 2026"></div>
+        <div class="legend" id="rel-legend"></div>
+      </div>
     </div>
   </section>
 
@@ -183,6 +188,12 @@ function renderPasar(page) {
     <p class="disclaimer">Konten ini bersifat edukatif dan informatif, bukan rekomendasi membeli atau menjual efek. Penulis bukan penasihat keuangan berlisensi. Angka pasar dapat berubah setelah ${D.AS_OF_LABEL}; verifikasi ke sumber resmi sebelum mengambil keputusan.</p>
   </section>`;
 
+  // kolase morph (mengikuti bagian aplikasi yang terakhir dibuka)
+  const prev = state.prevSection;
+  mountCollage($('#collage'), {
+    start: 'pasar', from: prev && prev !== 'pasar' ? prev : null,
+    onCta: () => $('#kpi-sec').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }),
+  });
   // sparkline
   $$('[data-spark]', page).forEach((h) => {
     const a = asset(h.dataset.spark);

@@ -12,7 +12,7 @@
 
 | Bagian | Isi |
 | --- | --- |
-| **Pasar** | 14 indikator utama (S&P 500, Nasdaq, Dow, IHSG, USD/IDR, Brent, emas, Bitcoin, UST 10 th, Fed Funds, BI-Rate, VIX, PCE, ekonomi RI) dengan sumber; kinerja relatif 2026; 6 tema utama (Fed & inflasi energi, reset valuasi AI & kredit, krisis Hormuz, IHSG & MSCI, rupiah & BI, emas & kripto) lengkap dengan potensi/risiko; target S&P 500 2027 dari 7 bank; peta risiko; kalender katalis. |
+| **Pasar** | Hero dengan **kolase kertas Renaisans** yang ber-morph mengikuti lima bagian aplikasi (ilustrasi vektor original, menghormati *reduced motion*); 14 indikator utama (S&P 500, Nasdaq, Dow, IHSG, USD/IDR, Brent, emas, Bitcoin, UST 10 th, Fed Funds, BI-Rate, VIX, PCE, ekonomi RI) dengan sumber; kinerja relatif 2026; 6 tema utama (Fed & inflasi energi, reset valuasi AI & kredit, krisis Hormuz, IHSG & MSCI, rupiah & BI, emas & kripto) lengkap dengan potensi/risiko; target S&P 500 2027 dari 7 bank; peta risiko; kalender katalis. |
 | **Analisis** | Grafik candlestick/garis + SMA 20/50/200, Bollinger, volume; panel RSI/MACD/Stokastik/ADX; titik jangkar data bertanda; **Skor Prospek** 0–100 (6 komponen transparan) & Skor Risiko; potensi vs risiko; narasi analitik otomatis berbahasa Indonesia; tabel sinyal teknikal; statistik kinerja; **valuasi** DCF dua tahap, Gordon DDM, Graham Number, reverse DCF, matriks sensitivitas. |
 | **Risiko** | Histogram return + kurva normal + VaR/CVaR; drawdown; volatilitas kondisional **GARCH(1,1)** + prakiraan 60 hari + EWMA; rezim **HMM 2-state**; uji tekanan 8 skenario kontemporer (β × guncangan faktor); 16+ metrik risiko. |
 | **Simulasi** | **Monte Carlo** 2.000–20.000 jalur: GBM, GARCH(1,1), bootstrap blok stasioner, Merton jump-diffusion; fan chart, peluang sentuh target/batas rugi, VaR horizon. |
@@ -28,6 +28,7 @@
  │  index.html + css/app.css  (Elegant Premium, MXM)               │
  │  js/app.js ── routing, render 5 bagian, dialog impor/metodologi │
  │  js/charts.js ── pustaka grafik Canvas 2D (tanpa dependensi)    │
+ │  js/collage.js ── kolase SVG + mesin morph antar-slide          │
  │  js/narrative.js ── narasi & sinyal berbahasa Indonesia         │
  │  js/market.js ── universe aset, kalender, CSV, penyelarasan     │
  │  js/data.js ── konteks pasar 30 Nov 2026 + titik jangkar+sumber │
