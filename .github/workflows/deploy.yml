@@ -1,0 +1,71 @@
+# Build engine C++20 → WebAssembly, uji, lalu terbitkan folder web/ ke GitHub Pages.
+# Aktifkan sekali: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+name: Build & Deploy ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Pasang LLVM (clang + wasm-ld)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          clang++ --version
+          wasm-ld --version
+
+      - name: Build engine C++20 → WebAssembly
+        run: make wasm
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Uji engine (Node.js)
+        run: node tests/engine.test.mjs
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Uji silang numerik (NumPy/SciPy)
+        run: |
+          pip install --quiet numpy scipy
+          make verify
+
+      - name: Konfigurasi Pages
+        uses: actions/configure-pages@v5
+
+      - name: Unggah artefak situs
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy ke GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

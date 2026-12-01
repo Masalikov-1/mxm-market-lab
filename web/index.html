@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>MXM Market Lab — Analisis Pasar & Saham</title>
+  <meta name="description" content="Laboratorium analisis pasar dan saham: konteks pasar kontemporer, analisis teknikal, risiko, GARCH, HMM, Monte Carlo, optimasi portofolio, dan valuasi — engine C++20 di WebAssembly.">
+  <meta name="theme-color" content="#0B0907">
+  <meta property="og:title" content="MXM Market Lab — Analisis Pasar & Saham">
+  <meta property="og:description" content="Kondisi pasar per 30 November 2026 dan laboratorium analitik C++20 → WebAssembly.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="modulepreload" href="js/app.js">
+</head>
+<body>
+  <!-- Splash: logo penuh MXM selama engine WASM dimuat -->
+  <div id="splash" class="splash" role="status" aria-live="polite">
+    <svg class="splash-logo" viewBox="200 132 852 856" aria-hidden="true">
+      <g fill="none" stroke="#A39486" stroke-width="2.2" stroke-linecap="round"><path d="M378.7 303.1C385.0 298.2 403.2 282.6 416.3 273.8C429.3 264.9 443.0 257.0 456.9 250.0C470.9 243.1 485.3 237.1 499.9 232.1C514.5 227.1 529.5 223.1 544.5 220.1C559.5 217.2 582.4 215.2 589.9 214.3M873.3 303.1C867.0 298.2 848.8 282.6 835.7 273.8C822.7 264.9 809.0 257.0 795.1 250.0C781.1 243.1 766.7 237.1 752.1 232.1C737.5 227.1 722.5 223.1 707.5 220.1C692.5 217.2 669.6 215.2 662.1 214.3M250.4 528.0C251.2 521.6 252.9 502.1 255.3 489.4C257.7 476.8 261.0 464.2 264.9 452.0C268.8 439.8 273.6 427.7 278.9 416.2C284.3 404.6 290.4 393.4 297.1 382.7C303.8 372.0 315.4 357.2 319.1 352.1M1001.6 528.0C1000.8 521.6 999.1 502.1 996.7 489.4C994.3 476.8 991.0 464.2 987.1 452.0C983.2 439.8 978.4 427.7 973.1 416.2C967.7 404.6 961.6 393.4 954.9 382.7C948.2 372.0 936.6 357.2 932.9 352.1M319.4 748.8C315.6 743.8 303.8 729.1 297.1 718.5C290.3 707.9 284.1 696.8 278.7 685.4C273.3 674.1 268.6 662.2 264.7 650.2C260.7 638.2 257.5 625.9 255.2 613.5C252.8 601.1 251.2 582.1 250.4 575.9M932.6 748.8C936.4 743.8 948.2 729.1 954.9 718.5C961.7 707.9 967.9 696.8 973.3 685.4C978.7 674.1 983.4 662.2 987.3 650.2C991.3 638.2 994.5 625.9 996.8 613.5C999.2 601.1 1000.8 582.1 1001.6 575.9M581.9 858.1C576.8 857.6 561.5 856.4 551.4 854.9C541.2 853.3 531.1 851.4 521.0 848.9C511.0 846.5 501.0 843.6 491.1 840.2C481.2 836.9 471.4 833.1 461.7 828.8C452.1 824.6 438.0 817.1 433.2 814.7M670.1 858.1C675.2 857.6 690.5 856.4 700.6 854.9C710.8 853.3 720.9 851.4 731.0 848.9C741.0 846.5 751.0 843.6 760.9 840.2C770.8 836.9 780.6 833.1 790.3 828.8C799.9 824.6 814.0 817.1 818.8 814.7"/><path stroke-width="1.9" d="M626 150V462M626 698V866"/></g>
+      <g fill="#FB6A0A"><rect x="620" y="196" width="12" height="70"/><rect x="620" y="787" width="12" height="64"/><rect x="219" y="545.5" width="67" height="11"/><rect x="966" y="545.5" width="67" height="11"/></g>
+      <g fill="#EFE2C9" stroke="#EFE2C9" stroke-width="2"><polygon points="340,452 448,538.4 448,772 340,853"/><polygon points="340,316 609,512 609,662 483,756.5 483,667.25 574,599.2 340,412"/><polygon points="912,412 678,599.2 769,667.25 769,756.5 643,662 643,512 912,316"/><polygon points="912,853 804,772 804,538.4 912,452"/></g>
+      <g fill="#EFE2C9" stroke="#EFE2C9" stroke-width="2"><polygon points="356,887 380,887 436,940 492,887 516,887 516,970 494,970 494,910 436,966 378,910 378,970 356,970"/><polygon points="558.5,887 592.5,887 626,914 659.5,887 693.5,887 642.5,927.5 695.5,970 659.5,970 626,940 592.5,970 556.5,970 609.5,927.5"/><polygon points="735,887 759,887 815,940 871,887 895,887 895,970 873,970 873,910 815,966 757,910 757,970 735,970"/></g>
+    </svg>
+    <p class="splash-text" id="splash-text">Memuat engine C++20 · WebAssembly…</p>
+  </div>
+
+  <div class="shell" id="shell">
+    <aside class="nav" aria-label="Navigasi utama">
+      <a class="brand" href="#pasar" aria-label="MXM Market Lab — beranda">
+        <svg class="mono" viewBox="330 306 592 557" aria-hidden="true"><g fill="#EFE2C9"><polygon points="340,452 448,538.4 448,772 340,853"/><polygon points="340,316 609,512 609,662 483,756.5 483,667.25 574,599.2 340,412"/><polygon points="912,412 678,599.2 769,667.25 769,756.5 643,662 643,512 912,316"/><polygon points="912,853 804,772 804,538.4 912,452"/></g></svg>
+        <svg class="word" viewBox="346 877 560 103" aria-hidden="true"><g fill="#EFE2C9"><polygon points="356,887 380,887 436,940 492,887 516,887 516,970 494,970 494,910 436,966 378,910 378,970 356,970"/><polygon points="558.5,887 592.5,887 626,914 659.5,887 693.5,887 642.5,927.5 695.5,970 659.5,970 626,940 592.5,970 556.5,970 609.5,927.5"/><polygon points="735,887 759,887 815,940 871,887 895,887 895,970 873,970 873,910 815,966 757,910 757,970 735,970"/></g></svg>
+        <span class="model">Market Lab</span>
+      </a>
+      <ul class="nav-list">
+        <li><a href="#pasar" data-nav="pasar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.1 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.1-3.9-8.5S9.4 5.8 12 3.5z"/></svg><span>Pasar</span></a></li>
+        <li><a href="#analisis" data-nav="analisis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17M12 3v18M18 5.5v13"/><rect x="4.4" y="8" width="3.2" height="7" rx=".6"/><rect x="10.4" y="6" width="3.2" height="9" rx=".6"/><rect x="16.4" y="9" width="3.2" height="5" rx=".6"/></svg><span>Analisis</span></a></li>
+        <li><a href="#risiko" data-nav="risiko"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6l7-3z"/><path d="M12 8v5M12 16.2v.01"/></svg><span>Risiko</span></a></li>
+        <li><a href="#simulasi" data-nav="simulasi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 13.5h3M6.5 13.5C10 13.5 12 6 20.5 5M6.5 13.5C11 13.5 14 10 20.5 10.5M6.5 13.5c4.5 0 8 2.5 14 2.5M6.5 13.5C10 13.5 13 19 20.5 19.5"/></svg><span>Simulasi</span></a></li>
+        <li><a href="#portofolio" data-nav="portofolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.1A8 8 0 1 0 19.9 13H11z"/><path d="M14 3.2a7.8 7.8 0 0 1 6.8 6.8H14z"/></svg><span>Portofolio</span></a></li>
+      </ul>
+      <div class="nav-foot">
+        <button class="nav-btn" type="button" data-open="method"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.01"/></svg><span>Metodologi</span></button>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <a class="brand brand-compact" href="#pasar" aria-label="MXM Market Lab">
+        <svg class="mono" viewBox="330 306 592 557" aria-hidden="true"><g fill="#EFE2C9"><polygon points="340,452 448,538.4 448,772 340,853"/><polygon points="340,316 609,512 609,662 483,756.5 483,667.25 574,599.2 340,412"/><polygon points="912,412 678,599.2 769,667.25 769,756.5 643,662 643,512 912,316"/><polygon points="912,853 804,772 804,538.4 912,452"/></g></svg>
+      </a>
+      <label class="asset-pick">
+        <span class="vh">Pilih aset</span>
+        <select id="asset-select" aria-label="Pilih aset yang dianalisis"></select>
+      </label>
+      <span class="asof" id="asof">Data per 30 Nov 2026</span>
+      <div class="top-actions">
+        <button class="btn ghost icon-btn" type="button" data-open="import" title="Impor data CSV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 14.5V19h14v-4.5"/></svg><span>Impor CSV</span>
+        </button>
+        <button class="btn ghost icon-btn only-compact" type="button" data-open="method" title="Metodologi & sumber">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.01"/></svg><span class="vh">Metodologi</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main" id="main" tabindex="-1">
+      <div class="page" id="page"></div>
+    </main>
+  </div>
+
+  <!-- Dialog impor CSV -->
+  <dialog id="dlg-import" class="dlg" aria-labelledby="imp-title">
+    <form method="dialog" class="dlg-form" id="import-form">
+      <header class="dlg-head">
+        <h2 id="imp-title">Impor data harga (CSV)</h2>
+        <button class="btn ghost icon-only" value="cancel" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="dlg-body stack">
+        <p class="muted">Gunakan ekspor riwayat harian dari Yahoo Finance, Investing.com, Stooq, atau data broker Anda. Kolom minimal <code>Date</code> dan <code>Close</code>; <code>Open/High/Low/Adj Close/Volume</code> dipakai bila ada. Pemisah <code>,</code> <code>;</code> atau tab. Data hanya diproses di perangkat Anda.</p>
+        <div class="form-grid">
+          <label class="field"><span>Nama / kode</span><input id="imp-name" required maxlength="40" placeholder="mis. BBCA.JK" autocomplete="off"></label>
+          <label class="field"><span>Mata uang</span><select id="imp-ccy"><option value="IDR">IDR</option><option value="USD">USD</option></select></label>
+          <label class="field"><span>Benchmark</span><select id="imp-bench"><option value="IHSG">IHSG</option><option value="SPX">S&amp;P 500</option><option value="">Tanpa</option></select></label>
+        </div>
+        <label class="field"><span>File CSV</span><input type="file" id="imp-file" accept=".csv,text/csv,text/plain"></label>
+        <label class="field"><span>…atau tempel isi CSV</span><textarea id="imp-text" rows="6" spellcheck="false" placeholder="Date,Open,High,Low,Close,Adj Close,Volume&#10;2025-12-01,…"></textarea></label>
+        <details class="fund-in">
+          <summary>Data fundamental (opsional, untuk Valuasi)</summary>
+          <div class="form-grid">
+            <label class="field"><span>EPS (laba/saham)</span><input id="imp-eps" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>BVPS (nilai buku/saham)</span><input id="imp-bvps" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>DPS (dividen/saham)</span><input id="imp-dps" type="number" step="any" inputmode="decimal"></label>
+            <label class="field"><span>Pertumbuhan 5 th (%)</span><input id="imp-g" type="number" step="any" inputmode="decimal" placeholder="8"></label>
+          </div>
+        </details>
+        <p class="form-error" id="imp-error" role="alert" hidden></p>
+      </div>
+      <footer class="dlg-foot">
+        <button class="btn ghost" type="button" id="imp-sample">Isi dengan contoh</button>
+        <button class="btn primary" type="submit" value="ok" id="imp-submit">Analisis</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Dialog metodologi -->
+  <dialog id="dlg-method" class="dlg dlg-wide" aria-labelledby="met-title">
+    <div class="dlg-form">
+      <header class="dlg-head">
+        <h2 id="met-title">Metodologi, data & sumber</h2>
+        <form method="dialog"><button class="btn ghost icon-only" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></form>
+      </header>
+      <div class="dlg-body prose" id="method-body"></div>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">Aplikasi ini membutuhkan JavaScript dan WebAssembly.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
